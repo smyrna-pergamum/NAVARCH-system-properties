@@ -1,8 +1,9 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "System Properties",
-  "version": "0.1.0",
-  "identifier": "com.systemproperties",
+  "productName": "NAVARCH System Properties",
+  "mainBinaryName": "navarch-system-properties",
+  "version": "0.2.0",
+  "identifier": "com.navarch.systemproperties",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://127.0.0.1:5173",
@@ -10,19 +11,39 @@
     "frontendDist": "../dist"
   },
   "app": {
-    "windows": [{
-      "label": "main",
-      "title": "System Properties",
-      "width": 1500,
-      "height": 900,
-      "minWidth": 900,
-      "minHeight": 650
-    }],
+    "windows": [
+      {
+        "label": "main",
+        "title": "NAVARCH System Properties",
+        "width": 1600,
+        "height": 940,
+        "minWidth": 1100,
+        "minHeight": 700,
+        "center": true,
+        "decorations": false,
+        "backgroundColor": "#06132e"
+      }
+    ],
     "security": {
-      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost"
+      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src ipc: http://ipc.localhost"
     }
   },
   "bundle": {
-    "active": true
+    "active": true,
+    "targets": "all",
+    "category": "Utility",
+    "shortDescription": "Cross-platform system information dashboard",
+    "longDescription": "NAVARCH System Properties shows hardware, software, performance, storage, network and security information for Windows, macOS and Linux in one glass-style dashboard.",
+    "copyright": "Copyright (c) 2026 smyrna-pergamum",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "linux": {
+      "deb": { "depends": [] }
+    }
   }
 }

@@ -1,7 +1,12 @@
 [package]
-name = "system-properties"
-version = "0.1.0"
+name = "navarch-system-properties"
+version = "0.2.0"
+description = "NAVARCH System Properties: a cross-platform system information dashboard"
+authors = ["smyrna-pergamum"]
+license = "MIT"
+repository = "https://github.com/smyrna-pergamum/NAVARCH-system-properties"
 edition = "2021"
+rust-version = "1.80"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -9,7 +14,14 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
-sysinfo = "0.33"
+serde_json = "1"
+sysinfo = "0.40"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.56"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+plist = "1"
 
 [profile.release]
 codegen-units = 1

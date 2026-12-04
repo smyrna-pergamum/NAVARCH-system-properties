@@ -1,15 +1,14 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>System Properties</title></head><body><div id="app">
-<header>
-  <div class="brand"><em>S</em> System Properties</div>
-  <input id="search" placeholder="Search... (Ctrl+F)" />
-  <div class="switch"><button data-platform="windows">▦ Windows</button></div>
-  <button id="theme" title="Tema">☀</button>
-  <span>◉ Administrator</span>
-</header>
-<aside id="nav"></aside>
-<main id="content"></main>
-<footer><span id="status"></span><button id="export">Export Report / JSON</button><button id="about">About</button></footer>
-</div>
-<dialog id="modal"><p id="message"></p><button id="close">Kapat</button></dialog>
-<script type="module" src="/src/main.js"></script>
-</body></html>
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <title>NAVARCH System Properties</title>
+  </head>
+  <body>
+    <div class="backdrop" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
