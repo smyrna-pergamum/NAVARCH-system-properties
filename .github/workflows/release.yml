@@ -41,5 +41,5 @@ jobs:
           sudo apt-get install --yes libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
       - uses: tauri-apps/tauri-action@action-v1.0.0
         with:
-          tag: ${{ github.ref_name }}
+          tagName: ${{ github.ref_name }}
           args: ${{ matrix.args }}
