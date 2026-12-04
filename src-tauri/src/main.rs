@@ -50,5 +50,5 @@ fn main() {
         .manage(Mutex::new(System::new_all()))
         .invoke_handler(tauri::generate_handler![snapshot])
         .run(tauri::generate_context!())
-        .expect("PELORUS startup failed");
+        .expect("System Properties startup failed");
 }

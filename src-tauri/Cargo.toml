@@ -1,5 +1,5 @@
 [package]
-name = "pelorus-system-properties"
+name = "system-properties"
 version = "0.1.0"
 edition = "2021"
 

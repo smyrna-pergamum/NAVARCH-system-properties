@@ -2,25 +2,25 @@ import { invoke } from '@tauri-apps/api/core';
 import './style.css';
 
 const modules = [
-  ['⌂', 'Sistem Özeti', 'Genel durum ve temel bilgiler'],
-  ['▣', 'Donanım', 'Sistem bileşenleri ve envanter'],
-  ['▤', 'Yazılım', 'Kurulu uygulamalar ve lisanslar'],
-  ['▧', 'Aygıt Yöneticisi', 'Aygıtlar, sürücüler ve durum'],
-  ['♢', 'Sistem Koruması', 'Güvenlik ve bütünlük'],
-  ['⌁', 'Performans', 'Kaynak kullanımı ve grafikler'],
-  ['⚙', 'Gelişmiş Ayarlar', 'Sistem, kullanıcı ve ortam'],
-  ['↻', 'Başlangıç ve Kurtarma', 'Önyükleme ve kurtarma'],
-  ['◎', 'Ağ', 'Bağlantılar, IP ve trafik'],
-  ['▦', 'Araçlar', 'Yönetim ve sistem araçları'],
+  ['⌂', 'System Overview', 'General status and basic info'],
+  ['▣', 'Hardware', 'System components and inventory'],
+  ['▤', 'Software', 'Installed software and licenses'],
+  ['▧', 'Device Manager', 'Devices, drivers and status'],
+  ['♢', 'System Protection', 'Security and integrity'],
+  ['⌁', 'Performance', 'Resource usage and graphs'],
+  ['⚙', 'Advanced Settings', 'System, user and environment'],
+  ['↻', 'Startup and Recovery', 'Boot and recovery'],
+  ['◎', 'Network', 'Connections, IP and traffic'],
+  ['▦', 'Tools', 'Management and system tools'],
 ];
-const toolNames = ['Olay Görüntüleyici', 'Hizmetler', 'Kayıt Defteri', 'Görev Zamanlayıcı', 'Aygıt Yöneticisi', 'Disk Yönetimi', 'Sistem Bilgisi', 'Komut Satırı'];
+const toolNames = ['Event Viewer', 'Services', 'Registry', 'Task Scheduler', 'Device Manager', 'Disk Management', 'System Info', 'Command Line'];
 
 let active = 0;
 let live = false;
 let platform = 'windows';
 let query = '';
 const G = 1024 ** 3;
-let data = { os: 'Windows 11 Pro', host: 'PELORUS-PC', kernel: '24H2 (26100.9876)', arch: 'x64', uptime: 310020, cpu: 12, cpu_name: 'Intel Core Ultra 7 155H', cores: 22, ram_total: 16 * G, ram_used: 6.7 * G, disks: [{ name: 'C:', total: 200 * G, used: 56.3 * G }, { name: 'D:', total: 931 * G, used: 320 * G }, { name: 'E:', total: 1800 * G, used: 120 * G }], networks: ['Wi-Fi 6E AX211'] };
+let data = { os: 'Windows 11 Pro', host: 'DESKTOP-7K2Q9M', kernel: '24H2 (26100.9876)', arch: 'x64', uptime: 310020, cpu: 12, cpu_name: 'Intel Core Ultra 7 155H', cores: 22, ram_total: 16 * G, ram_used: 6.7 * G, disks: [{ name: 'C:', total: 200 * G, used: 56.3 * G }, { name: 'D:', total: 931 * G, used: 320 * G }, { name: 'E:', total: 1800 * G, used: 120 * G }], networks: ['Wi-Fi 6E AX211'] };
 const hist = [[], [], [], []];
 const colors = ['#00baff', '#ad60ff', '#20df80', '#ff9b32'];
 
@@ -39,27 +39,27 @@ function performance() {
   return `<div class="metrics">${metrics().map((v, i) => {
     let h = hist[i];
     const points = h.map((x, j) => `${j * 160 / Math.max(1, h.length - 1)},${65 - Math.min(100, x) * 0.58}`).join(' ');
-    return `<div class="metric" style="--accent:${colors[i]}"><h3>${['CPU', 'RAM', 'Disk', 'GPU'][i]}</h3><div class="ring" style="--p:${v === null ? 0 : v}%"><strong>${v === null ? '—' : Math.round(v) + '%'}</strong></div><small>${[data.cores + ' iş parçacığı', gb(data.ram_used) + ' / ' + gb(data.ram_total), data.disks[0] ? gb(data.disks[0].used) + ' / ' + gb(data.disks[0].total) : '—', live ? 'Veri sağlayıcı gerekli' : '1.2 / 6.0 GB'][i]}</small><svg viewBox="0 0 160 70" preserveAspectRatio="none"><polyline points="${points}" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>`;
+    return `<div class="metric" style="--accent:${colors[i]}"><h3>${['CPU', 'RAM', 'Disk', 'GPU'][i]}</h3><div class="ring" style="--p:${v === null ? 0 : v}%"><strong>${v === null ? '—' : Math.round(v) + '%'}</strong></div><small>${[data.cores + ' threads', gb(data.ram_used) + ' / ' + gb(data.ram_total), data.disks[0] ? gb(data.disks[0].used) + ' / ' + gb(data.disks[0].total) : '—', live ? 'Data provider required' : '1.2 / 6.0 GB'][i]}</small><svg viewBox="0 0 160 70" preserveAspectRatio="none"><polyline points="${points}" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>`;
   }).join('')}</div>`;
 }
 function overview() {
   return `<div class="dashboard">
     <div class="top">
-      ${card('Sistem Özeti', `<p>Genel durum, sürüm ve temel bilgiler</p><div class="overview"><div class="os-art"><div class="windows-logo"><i></i><i></i><i></i><i></i></div><b>${esc(platform === 'pelorus' ? 'PELORUS OS' : data.os)}</b></div>${pairs([['OS Sürümü', platform === 'pelorus' ? 'Sağlayıcı bağlı değil' : data.os], ['Build', data.kernel], ['Mimari', data.arch], ['Bilgisayar Adı', data.host], ['Çalışma Süresi', Math.floor(data.uptime / 86400) + ' gün ' + Math.floor(data.uptime % 86400 / 3600) + ' saat']])}</div>`)}
-      ${card('Performans <small>(Gerçek Zamanlı)</small>', performance())}
+      ${card('System Overview', `<p>General status, version and basic info</p><div class="overview"><div class="os-art"><div class="windows-logo"><i></i><i></i><i></i><i></i></div><b>${esc(data.os)}</b></div>${pairs([['OS Version', data.os], ['Build', data.kernel], ['Architecture', data.arch], ['Computer Name', data.host], ['Uptime', Math.floor(data.uptime / 86400) + ' days ' + Math.floor(data.uptime % 86400 / 3600) + ' hours']])}</div>`)}
+      ${card('Performance <small>(Live)</small>', performance())}
     </div>
-    <div class="middle">${card('▣ Donanım', hardware() + btn('Donanım Envanteri', 1))}${card('♢ Sistem Koruması', security() + btn('Koruma Ayarları', 4))}${card('ⓘ Sistem Bilgileri', pairs([['İşletim Sistemi', data.os], ['Mimari', data.arch], ['Toplam Bellek', gb(data.ram_total)], ['Çekirdek / İzlek', data.cores]]) + btn('Gelişmiş Ayarlar', 6))}</div>
-    <div class="bottom">${card('◎ Ağ', network() + btn('Ağ Detayları', 8))}${card('▤ Disk Kullanımı', disks() + btn('Disk Yönetimi', 9))}${card('▦ Hızlı Araçlar', tools())}</div>
+    <div class="middle">${card('Hardware', hardware() + btn('Hardware Inventory', 1))}${card('System Protection', security() + btn('Protection Settings', 4))}${card('System Info', pairs([['Operating System', data.os], ['Architecture', data.arch], ['Total Memory', gb(data.ram_total)], ['Core / Thread', data.cores]]) + btn('Advanced Settings', 6))}</div>
+    <div class="bottom">${card('Network', network() + btn('Network Details', 8))}${card('Disk Usage', disks() + btn('Disk Management', 9))}${card('Quick Tools', tools())}</div>
   </div>`;
 }
 function hardware() {
-  return pairs([['CPU', data.cpu_name], ['İş parçacığı', data.cores], ['RAM', gb(data.ram_total)], ['GPU', live ? 'Algılanmadı' : 'NVIDIA RTX 4050 (örnek)'], ['BIOS / TPM', 'Sağlayıcı gerekli']]);
+  return pairs([['CPU', data.cpu_name], ['Threads', data.cores], ['RAM', gb(data.ram_total)], ['GPU', live ? 'Not detected' : 'NVIDIA RTX 4050 (sample)'], ['BIOS / TPM', 'Provider required']]);
 }
 function security() {
-  return `<div class="status">${live ? '◉ Doğrulama gerekli' : '✓ Örnek güvenlik durumu'}</div>${pairs(['Secure Boot', 'TPM 2.0', 'Defender', 'Firewall', 'UAC', 'BitLocker'].map((x) => [x, live ? 'Doğrulanmadı' : 'Örnek veri']))}`;
+  return `<div class="status">${live ? '◉ Validation required' : '✓ Sample security status'}</div>${pairs(['Secure Boot', 'TPM 2.0', 'Defender', 'Firewall', 'UAC', 'BitLocker'].map((x) => [x, live ? 'Not validated' : 'Sample data']))}`;
 }
 function network() {
-  return pairs([['Adaptörler', data.networks.join(', ') || '—'], ['IP / DNS', live ? 'Sağlayıcı gerekli' : '192.168.1.45 / 1.1.1.1 (örnek)']]);
+  return pairs([['Adapters', data.networks.join(', ') || '—'], ['IP / DNS', live ? 'Data provider required' : '192.168.1.45 / 1.1.1.1 (sample)']]);
 }
 function disks() {
   return data.disks.map((d) => `<div class="drive"><div>${esc(d.name)} <span>${gb(d.used)} / ${gb(d.total)}</span></div><progress max="100" value="${pct(d.used, d.total)}"></progress></div>`).join('');
@@ -73,22 +73,22 @@ function detail() {
   const content = [
     null,
     hardware(),
-    '<p>Kurulu uygulama envanteri için Windows sağlayıcısı henüz bağlanmadı.</p>',
-    '<p>SetupAPI sağlayıcısı henüz bağlanmadı.</p>',
+    '<p>Windows provider not connected yet for the installed software inventory.</p>',
+    '<p>SetupAPI provider not connected yet.</p>',
     security(),
     performance() + disks(),
-    '<p>Bilgisayar adı, kullanıcı profilleri, sanal bellek ve ortam değişkenleri için yönetim sağlayıcısı gerekli.</p>',
-    '<p>Boot ve kurtarma sağlayıcısı henüz bağlanmadı.</p>',
+    '<p>Management provider required for computer name, user profiles, virtual memory and environment variables.</p>',
+    '<p>Boot and recovery provider not connected yet.</p>',
     network(),
     tools() + disks(),
   ][active];
   return card(modules[active][1], content, 'detail');
 }
 function render() {
-  const nav = modules.map((m, i) => ({ ...m, i })).filter((m) => (m[1] + ' ' + m[2]).toLocaleLowerCase('tr').includes(query));
-  document.querySelector('#nav').innerHTML = nav.map((m) => `<button class="nav ${active === m.i ? 'selected' : ''}" data-nav="${m.i}"><b>${m[0]}</b><span>${m[1]}<small>${m[2]}</small></span></button>`).join('') + '<div class="sidebrand">PELORUS<br><small>System Properties v0.1</small></div>';
-  document.querySelector('#content').innerHTML = (platform === 'pelorus' ? `<div class="notice">PELORUS OS sağlayıcısı bağlı değil. Aşağıdaki veriler Windows/önizleme kaynağındandır.</div>` : '') + (active === 0 ? overview() : detail());
-  document.querySelector('#status').textContent = (live ? '● Yerel sistem verisi' : '◉ DEMO — örnek veriler') + '  |  CPU ' + Math.round(data.cpu) + '%  ·  RAM ' + pct(data.ram_used, data.ram_total) + '%';
+  const nav = modules.map((m, i) => ({ ...m, i })).filter((m) => (m[1] + ' ' + m[2]).toLocaleLowerCase('en').includes(query));
+  document.querySelector('#nav').innerHTML = nav.map((m) => `<button class="nav ${active === m.i ? 'selected' : ''}" data-nav="${m.i}"><b>${m[0]}</b><span>${m[1]}<small>${m[2]}</small></span></button>`).join('') + '<div class="sidebrand">System Properties<br><small>v0.1</small></div>';
+  document.querySelector('#content').innerHTML = (active === 0 ? overview() : detail());
+  document.querySelector('#status').textContent = (live ? '● Local system data' : '◉ DEMO — sample data') + '  |  CPU ' + Math.round(data.cpu) + '%  ·  RAM ' + pct(data.ram_used, data.ram_total) + '%';
   document.querySelectorAll('[data-platform]').forEach((b) => b.classList.toggle('selected', b.dataset.platform === platform));
 }
 function modal(s) { document.querySelector('#message').textContent = s; document.querySelector('#modal').showModal(); }
@@ -98,15 +98,15 @@ app.addEventListener('click', (e) => {
   if (!b) return;
   if (b.dataset.nav !== undefined) { active = Number(b.dataset.nav); render(); }
   else if (b.dataset.platform) { platform = b.dataset.platform; render(); }
-  else if (b.dataset.tool !== undefined) modal(toolNames[Number(b.dataset.tool)] + ': Bu yönetim aracı henüz işletim sistemine bağlanmadı.');
+  else if (b.dataset.tool !== undefined) modal(toolNames[Number(b.dataset.tool)] + ': This management tool is not connected to the operating system yet.');
   else if (b.id === 'theme') document.body.classList.toggle('light');
-  else if (b.id === 'about') modal('PELORUS System Properties 0.1 — Rust + Tauri + JavaScript.');
+  else if (b.id === 'about') modal('System Properties 0.1 — Rust + Tauri + JavaScript.');
   else if (b.id === 'close') document.querySelector('#modal').close();
-  else if (b.id === 'export') { const a = document.createElement('a'); const u = URL.createObjectURL(new Blob([JSON.stringify({ source: live ? 'local' : 'demo', data }, null, 2)], { type: 'application/json' })); a.href = u; a.download = 'pelorus-report.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
+  else if (b.id === 'export') { const a = document.createElement('a'); const u = URL.createObjectURL(new Blob([JSON.stringify({ source: live ? 'local' : 'demo', data }, null, 2)], { type: 'application/json' })); a.href = u; a.download = 'system-properties-report.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
 });
 document.querySelector('#close').addEventListener('click', () => document.querySelector('#modal').close());
 const search = document.querySelector('#search');
-search.addEventListener('input', (e) => { query = e.target.value.toLocaleLowerCase('tr'); render(); });
+search.addEventListener('input', (e) => { query = e.target.value.toLowerCase(); render(); });
 document.addEventListener('keydown', (e) => { if (e.ctrlKey && e.key === 'f') { e.preventDefault(); search.focus(); } });
 
 async function tick() {
