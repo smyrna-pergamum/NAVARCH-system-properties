@@ -43,3 +43,4 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           args: ${{ matrix.args }}
+          uploadWorkflowArtifacts: true
