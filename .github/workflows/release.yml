@@ -31,7 +31,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
-      - uses: tauri-apps/tauri-action@v2
+      - uses: tauri-apps/tauri-action@action-v1.0.0
         with:
           tag: ${{ github.ref_name }}
           args: --target ${{ matrix.target }}
